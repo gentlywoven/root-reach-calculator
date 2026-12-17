@@ -114,6 +114,10 @@
   width: 100%;
 }
 
+.faction-grid-wrap--ban {
+  margin-block-start: 0;
+}
+
 .faction-grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
@@ -122,6 +126,24 @@
   align-items: center;
   flex: 0 0 auto;
   padding: var(--faction-grid-py) var(--faction-grid-px);
+}
+
+.expansion-ban-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.4rem;
+  padding: 0.4rem 0.5rem;
+  overflow-x: auto;
+}
+
+.expansion-ban-toolbar .MuiButton-root {
+  flex: 0 0 auto;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.68rem;
+  line-height: 1.4;
 }
 
 @media (max-height: 700px) {

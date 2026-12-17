@@ -107,7 +107,7 @@ function App() {
     }, []);
 
     const handleReset = () => {
-        // Clear picks/bans from session; keep mode and player/bot selection.
+        // Clear picks/bans from session; keep mode and player count.
         saveSession({ factionStatuses: {}, playerAssignments: {}, lockedFactions: {} });
         setResetKey(k => k + 1);
     };
@@ -153,7 +153,7 @@ function App() {
                     </Box>
                 </Box>
                 <Box className="app-main">
-                    <Box className="faction-grid-wrap">
+                    <Box className={isBanMode ? "faction-grid-wrap faction-grid-wrap--ban" : "faction-grid-wrap"}>
                         <ChooseFactionButtons
                             key={resetKey}
                             playerCount={playerCount}

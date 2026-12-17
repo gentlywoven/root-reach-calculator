@@ -15,8 +15,8 @@ It also adds a header quick-action to randomly complete legal picks up to the se
 ## How to use
 
 - **Ban vs Pick** — Ban marks factions out of the draft without adding reach; Pick selects them and adds their reach to the total. Switch with the Ban/Pick toggle.
-- **Players vs bots** — Choose a player count (2–6) for standard games, or **1 Bot** / **2 Bots** for Clockwork-style setups. The reach target updates with the mode.
-- **Official rules** — Reach targets for player counts follow [Root](https://ledergames.com/products/root-a-game-of-woodland-might-and-right) / Leder Games. Bot (Clockwork) thresholds in this tool are **unofficial estimates**, not from the Clockwork rulebook.
+- **Player count** — Choose 2–6 players; the reach target updates to the value from the Law of Root.
+- **Expansion quick bans** — In Ban mode, use the buttons at the top to ban or unban every faction in Base, Riverfolk, Underworld, Marauder, or Homeland. Factions keep their original order.
 - **Encoded special rules** — Second Vagabond is only available after the first is picked; Knaves of the Deepwood and either Vagabond are mutually exclusive. Factions that cannot still meet the reach target are grayed out.
 
 ## Development

@@ -14,6 +14,15 @@ import twilightImage from '../faction-images/twilight.png';
 import knavesImage from '../faction-images/knaves.png';
 import { IS_AVAILABLE, IS_NOT_AVAILABLE } from '../constants';
 
+/** Expansion membership used by the bulk-ban controls. */
+export const EXPANSIONS = [
+    { id: 'base', label: 'Base', factionNames: ['marquise', 'eyrie', 'alliance', 'vagabond1'] },
+    { id: 'riverfolk', label: 'Riverfolk', factionNames: ['riverfolk', 'cult', 'vagabond2'] },
+    { id: 'underworld', label: 'Underworld', factionNames: ['corvid', 'duchy'] },
+    { id: 'marauder', label: 'Marauder', factionNames: ['hundreds', 'keepers'] },
+    { id: 'homeland', label: 'Homeland', factionNames: ['lilypad', 'twilight', 'knaves'] },
+];
+
 /** Static faction catalog: identity, art, and base reach. Status is applied at init. */
 export const FACTION_CATALOG = {
     marquise: {
