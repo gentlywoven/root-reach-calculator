@@ -1,7 +1,7 @@
-import { Box } from "@mui/material";
+import { Box, Button } from "@mui/material";
 import * as React from 'react';
 import { IS_AVAILABLE, IS_BANNED, IS_PICKED } from "../constants";
-import { createInitialFactions } from "../data/factions";
+import { createInitialFactions, EXPANSIONS } from "../data/factions";
 import {
     assignMissingPlayers,
     clearUnlockedPickedFactions,
@@ -54,6 +54,12 @@ function persistSelection(factions, playerAssignments, lockedFactions) {
     });
 }
 
+function expansionIsFullyBanned(expansion, factions) {
+    return expansion.factionNames.every(
+        (name) => factions[name]?.status === IS_BANNED
+    );
+}
+
 export const ChooseFactionButtons = ({playerCount, setReach, requiredReach, isBanMode, randomizeSignal}) => {
     const [factions, setFactions] = React.useState(() => factionsFromSession());
     const [playerAssignments, setPlayerAssignments] = React.useState(() => assignmentsFromSession());
@@ -72,13 +78,17 @@ export const ChooseFactionButtons = ({playerCount, setReach, requiredReach, isBa
         };
     }, [playerCount, requiredReach]);
 
-    React.useEffect(() => {
-        const nextSelection = applySelectionRules(factions, playerAssignments, lockedFactions);
+    const applyAndPersistSelection = React.useCallback((baseFactions, baseAssignments, baseLockedFactions) => {
+        const nextSelection = applySelectionRules(baseFactions, baseAssignments, baseLockedFactions);
         setFactions(nextSelection.factions);
         setPlayerAssignments(nextSelection.playerAssignments);
         setLockedFactions(nextSelection.lockedFactions);
         persistSelection(nextSelection.factions, nextSelection.playerAssignments, nextSelection.lockedFactions);
     }, [applySelectionRules]);
+
+    React.useEffect(() => {
+        applyAndPersistSelection(factions, playerAssignments, lockedFactions);
+    }, [applyAndPersistSelection]);
 
     const handleFactionClick = (factionName) => {
         const newFactions = {...factions};
@@ -97,12 +107,25 @@ export const ChooseFactionButtons = ({playerCount, setReach, requiredReach, isBa
             }
         }
 
-        const nextSelection = applySelectionRules(newFactions, playerAssignments, newLockedFactions);
-        setFactions(nextSelection.factions);
-        setPlayerAssignments(nextSelection.playerAssignments);
-        setLockedFactions(nextSelection.lockedFactions);
-        persistSelection(nextSelection.factions, nextSelection.playerAssignments, nextSelection.lockedFactions);
+        applyAndPersistSelection(newFactions, playerAssignments, newLockedFactions);
     }
+
+    const handleQuickBanExpansion = (expansion) => {
+        const isFullyBanned = expansionIsFullyBanned(expansion, factions);
+        const nextStatus = isFullyBanned ? IS_AVAILABLE : IS_BANNED;
+        const nextFactions = { ...factions };
+        const nextAssignments = { ...playerAssignments };
+        const nextLockedFactions = { ...lockedFactions };
+
+        for (const name of expansion.factionNames) {
+            if (!nextFactions[name]) continue;
+            nextFactions[name] = { ...nextFactions[name], status: nextStatus };
+            delete nextAssignments[name];
+            delete nextLockedFactions[name];
+        }
+
+        applyAndPersistSelection(nextFactions, nextAssignments, nextLockedFactions);
+    };
 
     const handleCyclePlayer = (factionName) => {
         const cycledAssignments = cyclePlayerAssignment(playerAssignments, factionName, factions, playerCount);
@@ -142,25 +165,53 @@ export const ChooseFactionButtons = ({playerCount, setReach, requiredReach, isBa
     const lastRowStart = lastRowCount > 0 ? factionArray.length - lastRowCount : factionArray.length;
 
     return (
-        <Box className="faction-grid">
-            {factionArray.map((faction, index) => {
-                const isLastRow = lastRowCount > 0 && index >= lastRowStart;
-                const posInLastRow = isLastRow ? index - lastRowStart : 0;
-                const gridColumn = isLastRow ? `${posInLastRow * 2 + 2} / span 2` : 'span 2';
+        <Box>
+            {isBanMode ? (
+                <Box
+                    className="expansion-ban-toolbar"
+                    role="group"
+                    aria-label="Ban factions by expansion"
+                    sx={{ bgcolor: 'background.default' }}
+                >
+                    {EXPANSIONS.map((expansion) => {
+                        const isFullyBanned = expansionIsFullyBanned(expansion, factions);
+                        return (
+                            <Button
+                                key={expansion.id}
+                                variant={isFullyBanned ? 'contained' : 'outlined'}
+                                color="error"
+                                size="small"
+                                onClick={() => handleQuickBanExpansion(expansion)}
+                                aria-label={`Ban ${expansion.label} expansion`}
+                                aria-pressed={isFullyBanned}
+                                data-cy={`quick-ban-${expansion.id}`}
+                            >
+                                Ban {expansion.label}
+                            </Button>
+                        );
+                    })}
+                </Box>
+            ) : null}
+            <Box className="faction-grid">
+                {factionArray.map((faction, index) => {
+                    const isLastRow = lastRowCount > 0 && index >= lastRowStart;
+                    const posInLastRow = isLastRow ? index - lastRowStart : 0;
+                    const gridColumn = isLastRow ? `${posInLastRow * 2 + 2} / span 2` : 'span 2';
 
-                return (
-                    <Box key={index} sx={{ display: "flex", justifyContent: "center", alignItems: "center", gridColumn }}>
-                        <ChooseFactionButton
-                            handleFactionClick={handleFactionClick}
-                            handleCyclePlayer={handleCyclePlayer}
-                            faction={faction}
-                            isBanMode={isBanMode}
-                            assignedPlayer={playerAssignments[faction.name]}
-                            isLocked={lockedFactions[faction.name] === true}
-                        />
-                    </Box>
-                );
-            })}
+                    return (
+                        <Box key={faction.name} sx={{ display: "flex", justifyContent: "center", alignItems: "center", gridColumn }}>
+                            <ChooseFactionButton
+                                handleFactionClick={handleFactionClick}
+                                handleCyclePlayer={handleCyclePlayer}
+                                faction={faction}
+                                isBanMode={isBanMode}
+                                assignedPlayer={playerAssignments[faction.name]}
+                                isLocked={lockedFactions[faction.name] === true}
+                            />
+                        </Box>
+                    );
+                })}
+            </Box>
         </Box>
     );
 };

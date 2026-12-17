@@ -70,7 +70,7 @@ for (const scenario of scenarios) {
 }
 
 test('random selection completes all simulated app configurations', () => {
-  expect(scenarios).toHaveLength(13);
+  expect(scenarios).toHaveLength(5);
   for (const scenario of scenarios) {
     expect(scenario.completed).toBe(TRIALS);
     expect(scenario.reachedTarget).toBe(TRIALS);
