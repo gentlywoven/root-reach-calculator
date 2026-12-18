@@ -133,10 +133,10 @@
   top: 0;
   z-index: 1;
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 0.4rem;
   padding: 0.4rem 0.5rem;
-  overflow-x: auto;
 }
 
 .expansion-ban-toolbar .MuiButton-root {
