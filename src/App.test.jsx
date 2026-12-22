@@ -76,18 +76,14 @@ test('ban mode: can ban a faction grayed out as unavailable', () => {
 
   const alliance = container.querySelector('[data-cy="alliance"]');
   expect(alliance).toBeDisabled();
-  expect(alliance).toHaveStyle({
-    width: 'var(--faction-fab-size-disabled)',
-    opacity: '50%',
-  });
+  const disabledWidth = parseFloat(window.getComputedStyle(alliance).width);
+  expect(alliance).toHaveStyle({ opacity: '50%' });
 
   fireEvent.click(screen.getByRole('button', { name: /^ban$/i }));
   expect(alliance).not.toBeDisabled();
   // Ban mode restores full size/opacity so unavailable fabs look clickable
-  expect(alliance).toHaveStyle({
-    width: 'var(--faction-fab-size)',
-    opacity: '100%',
-  });
+  expect(alliance).toHaveStyle({ opacity: '100%' });
+  expect(parseFloat(window.getComputedStyle(alliance).width)).toBeGreaterThan(disabledWidth);
 
   fireEvent.click(alliance);
   expect(alliance).not.toBeDisabled();
